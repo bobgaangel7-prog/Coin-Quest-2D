@@ -1,0 +1,24 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+  <title>Coin Quest 2D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🪙 COIN QUEST</h1>
+  <div id="score">Coins: 0</div>
+  <canvas id="game" width="800" height="450"></canvas>
+
+  <div class="controls">
+    <button id="left">◀</button>
+    <button id="jump">JUMP</button>
+    <button id="right">▶</button>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
