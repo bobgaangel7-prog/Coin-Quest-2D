@@ -1,0 +1,43 @@
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(
+    circle at top,
+    #2563eb,
+    #101827 70%
+  );
+  color: white;
+}
+
+.menu h1 {
+  font-size: 55px;
+  color: #facc15;
+  text-shadow: 0 5px 15px #000;
+}
+
+.menu p {
+  color: #bfdbfe;
+  font-size: 18px;
+}
+
+.menu button {
+  width: 220px;
+  margin: 10px;
+  padding: 16px;
+  background: #2563eb;
+  color: white;
+  border: 2px solid #93c5fd;
+  border-radius: 15px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.hidden {
+  display: none !important;
+}
