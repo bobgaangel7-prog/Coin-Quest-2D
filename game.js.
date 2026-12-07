@@ -1,0 +1,184 @@
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreText = document.getElementById("score");
+
+let score = 0;
+let gameOver = false;
+let won = false;
+
+const player = {
+  x: 50,
+  y: 350,
+  width: 35,
+  height: 40,
+  speed: 4,
+  velocityY: 0,
+  jumping: false
+};
+
+const gravity = 0.6;
+const ground = 410;
+
+let keys = {
+  left: false,
+  right: false
+};
+
+const coins = [
+  { x: 180, y: 350, taken: false },
+  { x: 300, y: 300, taken: false },
+  { x: 430, y: 350, taken: false },
+  { x: 550, y: 250, taken: false },
+  { x: 680, y: 350, taken: false }
+];
+
+const enemy = {
+  x: 400,
+  y: ground - 30,
+  width: 30,
+  height: 30,
+  speed: 2
+};
+
+function drawPlayer() {
+  ctx.fillStyle = "#1d4ed8";
+  ctx.fillRect(
+    player.x,
+    player.y,
+    player.width,
+    player.height
+  );
+
+  ctx.fillStyle = "white";
+  ctx.fillRect(player.x + 8, player.y + 8, 6, 6);
+  ctx.fillRect(player.x + 22, player.y + 8, 6, 6);
+}
+
+function drawCoins() {
+  coins.forEach(coin => {
+    if (!coin.taken) {
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(coin.x, coin.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+}
+
+function drawEnemy() {
+  ctx.fillStyle = "#ef4444";
+  ctx.fillRect(
+    enemy.x,
+    enemy.y,
+    enemy.width,
+    enemy.height
+  );
+}
+
+function update() {
+  if (gameOver || won) return;
+
+  if (keys.left) player.x -= player.speed;
+  if (keys.right) player.x += player.speed;
+
+  player.x = Math.max(
+    0,
+    Math.min(canvas.width - player.width, player.x)
+  );
+
+  player.velocityY += gravity;
+  player.y += player.velocityY;
+
+  if (player.y + player.height >= ground) {
+    player.y = ground - player.height;
+    player.velocityY = 0;
+    player.jumping = false;
+  }
+
+  enemy.x += enemy.speed;
+
+  if (enemy.x < 250 || enemy.x > 700) {
+    enemy.speed *= -1;
+  }
+
+  coins.forEach(coin => {
+    if (!coin.taken &&
+      player.x < coin.x + 12 &&
+      player.x + player.width > coin.x - 12 &&
+      player.y < coin.y + 12 &&
+      player.y + player.height > coin.y - 12
+    ) {
+      coin.taken = true;
+      score++;
+      scoreText.textContent = "Coins: " + score;
+    }
+  });
+
+  if (
+    player.x < enemy.x + enemy.width &&
+    player.x + player.width > enemy.x &&
+    player.y < enemy.y + enemy.height &&
+    player.y + player.height > enemy.y
+  ) {
+    gameOver = true;
+  }
+
+  if (score === coins.length) {
+    won = true;
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#16a34a";
+  ctx.fillRect(0, ground, canvas.width, 40);
+
+  drawCoins();
+  drawEnemy();
+  drawPlayer();
+
+  if (gameOver || won) {
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 35px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      won ? "YOU WIN!" : "GAME OVER",
+      canvas.width / 2,
+      200
+    );
+  }
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+function jump() {
+  if (!player.jumping && !gameOver && !won) {
+    player.velocityY = -12;
+    player.jumping = true;
+  }
+}
+
+document.getElementById("left").onpointerdown = () => keys.left = true;
+document.getElementById("left").onpointerup = () => keys.left = false;
+document.getElementById("right").onpointerdown = () => keys.right = true;
+document.getElementById("right").onpointerup = () => keys.right = false;
+document.getElementById("jump").onclick = jump;
+
+window.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") keys.left = true;
+  if (e.key === "ArrowRight") keys.right = true;
+  if (e.key === " " || e.key === "ArrowUp") jump();
+});
+
+window.addEventListener("keyup", e => {
+  if (e.key === "ArrowLeft") keys.left = false;
+  if (e.key === "ArrowRight") keys.right = false;
+});
+
+gameLoop();
